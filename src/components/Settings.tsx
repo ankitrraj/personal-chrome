@@ -1,6 +1,7 @@
 import { motion, AnimatePresence } from 'framer-motion'
 import type { Settings as SettingsType } from '../types'
 import { BACKGROUNDS } from '../data/defaults'
+import { clearWidgetPositions } from './DraggableWidget'
 
 function CloseIcon() {
   return (
@@ -40,6 +41,7 @@ interface SettingsPanelProps {
   onClose: () => void
   settings: SettingsType
   onUpdate: (settings: SettingsType) => void
+  onResetLayout?: () => void
 }
 
 function Toggle({ enabled, onChange }: { enabled: boolean; onChange: (v: boolean) => void }) {
@@ -62,7 +64,7 @@ function Toggle({ enabled, onChange }: { enabled: boolean; onChange: (v: boolean
   )
 }
 
-export default function SettingsPanel({ isOpen, onClose, settings, onUpdate }: SettingsPanelProps) {
+export default function SettingsPanel({ isOpen, onClose, settings, onUpdate, onResetLayout }: SettingsPanelProps) {
   function update<K extends keyof SettingsType>(key: K, value: SettingsType[K]) {
     onUpdate({ ...settings, [key]: value })
   }
@@ -188,6 +190,35 @@ export default function SettingsPanel({ isOpen, onClose, settings, onUpdate }: S
                       {settings.darkMode ? <MoonIcon /> : <SunIcon />}
                     </span>
                   </button>
+                </section>
+
+                {/* Layout */}
+                <section>
+                  <h3 className="text-xs font-semibold text-white/40 uppercase tracking-wider mb-3">
+                    Layout
+                  </h3>
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-white/70">Adjust Mode</span>
+                      <Toggle
+                        enabled={settings.widgetDragEnabled}
+                        onChange={(v) => update('widgetDragEnabled', v)}
+                      />
+                    </div>
+                    <button
+                      onClick={() => {
+                        clearWidgetPositions()
+                        onResetLayout?.()
+                      }}
+                      className="flex items-center justify-between w-full bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl px-4 py-3 transition-colors"
+                    >
+                      <span className="text-sm text-white/70">Reset Widget Positions</span>
+                      <svg className="w-4 h-4 text-white/40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <polyline points="1 4 1 10 7 10" />
+                        <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+                      </svg>
+                    </button>
+                  </div>
                 </section>
 
                 {/* Keyboard Shortcuts */}

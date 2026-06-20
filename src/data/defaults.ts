@@ -8,6 +8,7 @@ export const DEFAULT_SETTINGS: Settings = {
   showWeather: true,
   showShortcuts: true,
   darkMode: true,
+  widgetDragEnabled: false,
 }
 
 export const DEFAULT_SHORTCUTS: Shortcut[] = [

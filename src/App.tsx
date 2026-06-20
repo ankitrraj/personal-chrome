@@ -1,5 +1,4 @@
 import { useState, useCallback, useEffect } from 'react'
-import { motion } from 'framer-motion'
 import Clock from './components/Clock'
 import Todo from './components/Todo'
 import Notes from './components/Notes'
@@ -7,6 +6,7 @@ import Search from './components/Search'
 import Weather from './components/Weather'
 import Shortcuts from './components/Shortcuts'
 import SettingsPanel from './components/Settings'
+import DraggableWidget from './components/DraggableWidget'
 import { useLocalStorage } from './hooks/useLocalStorage'
 import { DEFAULT_SETTINGS } from './data/defaults'
 import type { Settings } from './types'
@@ -33,13 +33,14 @@ const LIGHT_BACKGROUND_STYLES: Record<string, string> = {
   midnight: 'bg-gradient-to-br from-[#e8e8f0] via-[#d0d0e8] to-[#c0c0e0]',
   cyberpunk: 'bg-gradient-to-br from-[#f0e8f5] via-[#e0d0f0] to-[#d0c0e8]',
   forest: 'bg-gradient-to-br from-[#e8f0ea] via-[#d0e8d8] to-[#c0e0d0]',
-  ocean: 'bg-gradient-to-br from-[#e8ecf5] via-[#d0d8f0] to-[#c0d0e8]',
+  ocean: 'bg-gradient-to-br from-[#e8ecf5] via-[#d0d8f0] to-[#c0e0d0]',
 }
 
 export default function App() {
   const [settings, setSettings] = useLocalStorage<Settings>('settings', DEFAULT_SETTINGS)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
+  const [layoutKey, setLayoutKey] = useState(0)
 
   useEffect(() => {
     setMounted(true)
@@ -56,21 +57,37 @@ export default function App() {
     [setSettings],
   )
 
+  const handleResetLayout = useCallback(() => {
+    setLayoutKey(k => k + 1)
+  }, [])
+
   const bgClass = settings.darkMode
     ? BACKGROUND_STYLES[settings.background] || BACKGROUND_STYLES.default
     : LIGHT_BACKGROUND_STYLES[settings.background] || LIGHT_BACKGROUND_STYLES.default
+
+  const vw = typeof window !== 'undefined' ? window.innerWidth : 1920
+  const vh = typeof window !== 'undefined' ? window.innerHeight : 1080
+
+  const defaults = {
+    clock: { x: Math.round((vw - 400) / 2), y: Math.round(vh * 0.06) },
+    search: { x: Math.round((vw - 500) / 2), y: Math.round(vh * 0.24) },
+    weather: { x: Math.round((vw - 300) / 2), y: Math.round(vh * 0.37) },
+    todo: { x: Math.max(20, Math.round(vw * 0.02)), y: Math.round(vh * 0.48) },
+    notes: { x: Math.max(20, Math.round(vw * 0.02)), y: Math.round(vh * 0.68) },
+    shortcuts: { x: Math.round(vw - 340), y: Math.round(vh * 0.48) },
+  }
 
   if (!mounted) return null
 
   return (
     <div
-      className={`relative min-h-screen ${bgClass} ${
+      className={`min-h-screen ${bgClass} ${
         settings.darkMode ? 'text-white' : 'text-gray-900'
       } transition-colors duration-500 overflow-hidden`}
     >
       {/* Ambient glow */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[400px] bg-indigo-500/10 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-purple-500/10 rounded-full blur-[120px] pointer-events-none" />
+      <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[600px] h-[400px] bg-indigo-500/10 rounded-full blur-[120px] pointer-events-none" />
+      <div className="fixed bottom-0 right-0 w-[400px] h-[400px] bg-purple-500/10 rounded-full blur-[120px] pointer-events-none" />
 
       {/* Settings trigger */}
       <button
@@ -84,44 +101,39 @@ export default function App() {
         <SettingsIcon />
       </button>
 
-      {/* Main layout */}
-      <div className="relative z-10 min-h-screen flex flex-col">
-        {/* Top section: Clock center, Weather right */}
-        <div className="flex-1 flex flex-col items-center justify-center px-4 pt-16 pb-4">
-          {/* Center section */}
-          <div className="w-full max-w-6xl mx-auto flex flex-col items-center gap-8">
-            <Clock username={settings.username} />
-            <Search />
+      {/* Draggable widgets */}
+      <div className="fixed inset-0 z-10">
+        <DraggableWidget key={`clock-${layoutKey}`} id="clock" defaultPosition={defaults.clock} enabled={settings.widgetDragEnabled}>
+          <Clock username={settings.username} />
+        </DraggableWidget>
 
-            {/* Weather - below search on mobile, side on desktop */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.5, delay: 0.15 }}
-              className="w-full flex justify-center"
-            >
-              {settings.showWeather && <Weather />}
-            </motion.div>
-          </div>
-        </div>
+        <DraggableWidget key={`search-${layoutKey}`} id="search" defaultPosition={defaults.search} enabled={settings.widgetDragEnabled}>
+          <Search />
+        </DraggableWidget>
 
-        {/* Bottom section: Left widgets + Shortcuts */}
-        <div className="px-4 pb-8">
-          <div className="max-w-6xl mx-auto">
-            <div className="flex flex-col lg:flex-row gap-6">
-              {/* Left widgets */}
-              <div className="flex flex-col gap-4 lg:w-72 lg:order-1 order-2">
-                {settings.showTodo && <Todo />}
-                {settings.showNotes && <Notes />}
-              </div>
+        {settings.showWeather && (
+          <DraggableWidget key={`weather-${layoutKey}`} id="weather" defaultPosition={defaults.weather} enabled={settings.widgetDragEnabled}>
+            <Weather />
+          </DraggableWidget>
+        )}
 
-              {/* Shortcuts - center on desktop */}
-              <div className="flex-1 flex items-end justify-center lg:order-2 order-1 mb-4 lg:mb-0">
-                {settings.showShortcuts && <Shortcuts />}
-              </div>
-            </div>
-          </div>
-        </div>
+        {settings.showTodo && (
+          <DraggableWidget key={`todo-${layoutKey}`} id="todo" defaultPosition={defaults.todo} enabled={settings.widgetDragEnabled}>
+            <Todo />
+          </DraggableWidget>
+        )}
+
+        {settings.showNotes && (
+          <DraggableWidget key={`notes-${layoutKey}`} id="notes" defaultPosition={defaults.notes} enabled={settings.widgetDragEnabled}>
+            <Notes />
+          </DraggableWidget>
+        )}
+
+        {settings.showShortcuts && (
+          <DraggableWidget key={`shortcuts-${layoutKey}`} id="shortcuts" defaultPosition={defaults.shortcuts} enabled={settings.widgetDragEnabled}>
+            <Shortcuts />
+          </DraggableWidget>
+        )}
       </div>
 
       {/* Settings panel */}
@@ -130,6 +142,7 @@ export default function App() {
         onClose={() => setSettingsOpen(false)}
         settings={settings}
         onUpdate={handleUpdateSettings}
+        onResetLayout={handleResetLayout}
       />
     </div>
   )

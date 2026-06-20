@@ -26,6 +26,7 @@ export interface Settings {
   showWeather: boolean
   showShortcuts: boolean
   darkMode: boolean
+  widgetDragEnabled: boolean
 }
 
 export type BackgroundPreset = {
