@@ -162,6 +162,7 @@ export default function SettingsPanel({ isOpen, onClose, settings, onUpdate, onR
                       { key: 'showNotes' as const, label: 'Scratch Pad' },
                       { key: 'showWeather' as const, label: 'Weather' },
                       { key: 'showShortcuts' as const, label: 'Quick Launch' },
+                      { key: 'showTimer' as const, label: 'Timer' },
                     ].map(({ key, label }) => (
                       <div key={key} className="flex items-center justify-between">
                         <span className="text-sm text-white/70">{label}</span>

@@ -25,6 +25,7 @@ export interface Settings {
   showNotes: boolean
   showWeather: boolean
   showShortcuts: boolean
+  showTimer: boolean
   darkMode: boolean
   widgetDragEnabled: boolean
 }

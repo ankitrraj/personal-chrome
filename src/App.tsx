@@ -5,6 +5,7 @@ import Notes from './components/Notes'
 import Search from './components/Search'
 import Weather from './components/Weather'
 import Shortcuts from './components/Shortcuts'
+import Timer from './components/Timer'
 import SettingsPanel from './components/Settings'
 import DraggableWidget from './components/DraggableWidget'
 import { useLocalStorage } from './hooks/useLocalStorage'
@@ -72,6 +73,7 @@ export default function App() {
     clock: { x: Math.round((vw - 400) / 2), y: Math.round(vh * 0.06) },
     search: { x: Math.round((vw - 500) / 2), y: Math.round(vh * 0.24) },
     weather: { x: Math.round((vw - 300) / 2), y: Math.round(vh * 0.37) },
+    timer: { x: Math.round((vw - 224) / 2), y: Math.round(vh * 0.50) },
     todo: { x: Math.max(20, Math.round(vw * 0.02)), y: Math.round(vh * 0.48) },
     notes: { x: Math.max(20, Math.round(vw * 0.02)), y: Math.round(vh * 0.68) },
     shortcuts: { x: Math.round(vw - 340), y: Math.round(vh * 0.48) },
@@ -114,6 +116,12 @@ export default function App() {
         {settings.showWeather && (
           <DraggableWidget key={`weather-${layoutKey}`} id="weather" defaultPosition={defaults.weather} enabled={settings.widgetDragEnabled}>
             <Weather />
+          </DraggableWidget>
+        )}
+
+        {settings.showTimer && (
+          <DraggableWidget key={`timer-${layoutKey}`} id="timer" defaultPosition={defaults.timer} enabled={settings.widgetDragEnabled}>
+            <Timer />
           </DraggableWidget>
         )}
 

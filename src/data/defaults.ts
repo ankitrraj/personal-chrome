@@ -7,6 +7,7 @@ export const DEFAULT_SETTINGS: Settings = {
   showNotes: true,
   showWeather: true,
   showShortcuts: true,
+  showTimer: true,
   darkMode: true,
   widgetDragEnabled: false,
 }
